@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Retail Segments — Customer segmentation</title>
+  <meta name="description" content="Segment online retail customers by how they actually buy, using K-Means on the UCI Online Retail dataset.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233a2fa6'/%3E%3Crect x='7' y='7' width='7' height='7' rx='2' fill='white'/%3E%3Ccircle cx='21.5' cy='10.5' r='3.5' fill='white'/%3E%3Cpath d='M16 25l4-8 4 8z' fill='white'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    /* set theme + language before first paint so there is no flash */
+    (function () {
+      try {
+        var t = localStorage.getItem("rs-theme");
+        if (!t) t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", t);
+        var l = localStorage.getItem("rs-lang");
+        if (l === "ar") { document.documentElement.lang = "ar"; document.documentElement.dir = "rtl"; }
+      } catch (e) { /* storage blocked */ }
+    })();
+  </script>
+</head>
+<body>
+  <header>
+    <div class="frame row">
+      <a class="brand" href="#/" aria-label="Retail Segments home">
+        <svg viewBox="0 0 32 32" aria-hidden="true" width="33" height="33">
+          <rect width="32" height="32" rx="9" fill="currentColor"></rect>
+          <rect x="7" y="7" width="7" height="7" rx="2" fill="#fff"></rect>
+          <circle cx="21.5" cy="10.5" r="3.5" fill="#fff"></circle>
+          <path d="M16 25l4-8 4 8z" fill="#fff"></path>
+        </svg>
+        <span>Retail Segments</span>
+      </a>
+
+      <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="nav">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav id="nav" aria-label="Main">
+        <a href="#/" data-route="home" data-i18n="nav.home">Home</a>
+        <button type="button" id="nav-how" data-i18n="nav.how">How it works</button>
+        <a href="#/results" data-route="results" data-i18n="nav.results">Results</a>
+        <a class="nav-analyze" href="#/analyze" data-route="analyze" data-i18n="nav.cta">Analyze</a>
+      </nav>
+
+      <div class="tools">
+        <button class="language" id="lang" type="button" aria-label="Switch language">
+          <svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3c2.5 2.4 3.8 5.4 3.8 9S14.5 21.6 12 21c-2.5-.6-3.8-3.6-3.8-9S9.5 5.4 12 3z"></path>
+          </svg>
+          <span id="lang-label">العربية</span>
+        </button>
+        <button class="theme" id="theme" type="button" aria-label="Switch theme">
+          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"></path></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"></circle><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6"></path></svg>
+        </button>
+        <a class="primary" href="#/analyze" data-i18n="nav.cta">Analyze</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+
+    <!-- ============================ HOME ============================ -->
+    <section class="page" id="page-home" hidden>
+      <div class="frame hero">
+        <div class="hero-text">
+          <p class="eyebrow"><i></i><span data-i18n="hero.eyebrow">Customer segmentation</span></p>
+          <h1>
+            <span data-i18n="hero.t1">Know your</span><br>
+            <span data-i18n="hero.t2">customers</span><span class="stop">.</span>
+          </h1>
+          <p class="lead" data-i18n="hero.lead">Turn a year of online retail invoices into clear customer segments. See who spends, who returns, and what to send them next.</p>
+          <div class="actions">
+            <a class="primary" href="#/analyze">
+              <svg class="play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"></path></svg>
+              <span data-i18n="hero.cta1">Start analysis</span>
+            </a>
+            <a class="secondary" href="#/results" data-i18n="hero.cta2">See the results</a>
+          </div>
+          <p class="privacy">
+            <svg viewBox="0 0 24 24" aria-hidden="true" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"></rect><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"></path></svg>
+            <span data-i18n="hero.privacy">Real model, real data. Nothing mocked.</span>
+          </p>
+        </div>
+
+        <figure class="visual" aria-label="Share of customers in each segment">
+          <div id="donut"></div>
+          <div id="donut-chips"></div>
+        </figure>
+      </div>
+
+      <div class="frame">
+        <div class="panel totals" id="home-totals">
+          <div><small data-i18n="kpi.customers">Customers</small><strong class="skeleton">—</strong><span data-i18n="kpi.customersSub">one row per customer</span></div>
+          <div><small data-i18n="kpi.segments">Segments</small><strong class="skeleton">—</strong><span data-i18n="kpi.segmentsSub">chosen by silhouette</span></div>
+          <div><small data-i18n="kpi.silhouette">Silhouette (test)</small><strong class="skeleton">—</strong><span data-i18n="kpi.silhouetteSub">on unseen customers</span></div>
+          <div><small data-i18n="kpi.rows">Clean rows</small><strong class="skeleton">—</strong><span data-i18n="kpi.rowsSub">from the raw invoice lines</span></div>
+        </div>
+      </div>
+
+      <section class="strip" id="how">
+        <div class="frame">
+          <p class="eyebrow"><i></i><span data-i18n="how.eyebrow">How it works</span></p>
+          <h2 data-i18n="how.title">From invoices to segments.</h2>
+          <p class="strip-lead" data-i18n="how.lead">Three steps, the same ones the notebook runs. Every number on this site comes from the trained model.</p>
+          <div class="three">
+            <article class="panel step">
+              <div class="tile">
+                <svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M7 12h10M10 17h4"></path></svg>
+              </div>
+              <b>01</b>
+              <h3 data-i18n="how.s1t">Clean the data</h3>
+              <p id="step1-text" data-i18n="how.s1p">Remove missing customer IDs, cancellations, returns and duplicates.</p>
+            </article>
+            <article class="panel step">
+              <div class="tile">
+                <svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16M8 15l4-5 3 3 4-6"></path></svg>
+              </div>
+              <b>02</b>
+              <h3 data-i18n="how.s2t">Build customer features</h3>
+              <p data-i18n="how.s2p">Turn invoice lines into one row per customer, then log-transform and scale every feature.</p>
+            </article>
+            <article class="panel step">
+              <div class="tile">
+                <svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="9" r="4"></circle><circle cx="17" cy="15" r="3"></circle><path d="M3 20c1.5-2.7 3.6-4 6-4"></path></svg>
+              </div>
+              <b>03</b>
+              <h3 data-i18n="how.s3t">Cluster and name</h3>
+              <p data-i18n="how.s3p">Run K-Means, compare it with a baseline, name each segment and pick an action.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <div class="frame strip">
+        <p class="eyebrow"><i></i><span data-i18n="clusters.eyebrow">The result</span></p>
+        <h2 data-i18n="clusters.title">Who is actually buying.</h2>
+        <div class="two">
+          <article class="panel">
+            <div class="row">
+              <h3 data-i18n="clusters.chart">Customers by orders and spending</h3>
+              <span class="tag" id="scatter-note">—</span>
+            </div>
+            <div id="scatter" class="scatter" role="img" aria-label="Scatter plot of customers by number of orders and total spending, coloured by segment"></div>
+            <ul class="legend" id="scatter-legend"></ul>
+          </article>
+          <div class="cohorts" id="home-cohorts"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ ANALYZE ============================ -->
+    <section class="page" id="page-analyze" hidden>
+      <div class="frame">
+        <p class="eyebrow"><i></i><span data-i18n="an.eyebrow">Analyze</span></p>
+        <h1 class="page-title" data-i18n="an.title">Segment a customer.</h1>
+        <p class="lead" id="analyze-intro" data-i18n="an.lead">Enter the behaviour numbers for one customer. The trained model returns their segment, why, and the action to take.</p>
+
+        <div class="analyze" id="analyze-grid">
+          <form class="panel form" id="form" novalidate autocomplete="off">
+            <h2 data-i18n="an.formTitle">Customer details</h2>
+            <p class="small" data-i18n="an.required">All fields are required.</p>
+
+            <div class="alert" id="form-alert" role="alert" hidden></div>
+
+            <div class="fields">
+              <label class="field" data-field="totalSpent">
+                <span class="label"><span data-i18n="an.spent">Total spending (£)</span> <span class="req" aria-hidden="true">*</span></span>
+                <input id="totalSpent" name="totalSpent" type="text" inputmode="decimal" placeholder="1,250.00" aria-describedby="hint-totalSpent err-totalSpent">
+                <small class="hint" id="hint-totalSpent" data-i18n="an.spentHint">Sum of everything the customer has paid.</small>
+                <small class="error" id="err-totalSpent" hidden></small>
+              </label>
+              <label class="field" data-field="totalQuantity">
+                <span class="label"><span data-i18n="an.qty">Total quantity (items)</span> <span class="req" aria-hidden="true">*</span></span>
+                <input id="totalQuantity" name="totalQuantity" type="text" inputmode="numeric" placeholder="640" aria-describedby="hint-totalQuantity err-totalQuantity">
+                <small class="hint" id="hint-totalQuantity" data-i18n="an.qtyHint">Items bought across all orders.</small>
+                <small class="error" id="err-totalQuantity" hidden></small>
+              </label>
+              <label class="field" data-field="totalOrders">
+                <span class="label"><span data-i18n="an.orders">Number of orders</span> <span class="req" aria-hidden="true">*</span></span>
+                <input id="totalOrders" name="totalOrders" type="text" inputmode="numeric" placeholder="7" aria-describedby="hint-totalOrders err-totalOrders">
+                <small class="hint" id="hint-totalOrders" data-i18n="an.ordersHint">Whole number of distinct invoices.</small>
+                <small class="error" id="err-totalOrders" hidden></small>
+              </label>
+              <label class="field" data-field="avgOrderValue">
+                <span class="label"><span data-i18n="an.aov">Average order value (£)</span> <span class="badge" data-i18n="an.auto">auto</span></span>
+                <input id="avgOrderValue" type="text" placeholder="—" readonly tabindex="-1" aria-describedby="hint-aov">
+                <small class="hint" id="hint-aov" data-i18n="an.aovHint">Total spending ÷ number of orders, so it can never disagree.</small>
+              </label>
+            </div>
+
+            <div class="actions">
+              <button class="primary" type="submit" id="btn-submit"><span class="spinner" aria-hidden="true"></span><span class="btn__label" data-i18n="an.submit">Find segment</span></button>
+              <button class="secondary" type="button" id="btn-reset" data-i18n="an.reset">Reset</button>
+            </div>
+          </form>
+
+          <div class="side" id="side" aria-live="polite">
+            <!-- filled by app.js: info | rules | result | error | empty -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ RESULTS ============================ -->
+    <section class="page" id="page-results" hidden>
+      <div class="frame">
+        <p class="eyebrow"><i></i><span data-i18n="re.eyebrow">Results</span></p>
+        <h1 class="page-title" data-i18n="re.title">How good is it?</h1>
+        <p class="lead" id="results-intro" data-i18n="re.lead">How the model was built, and how it does on customers it never saw.</p>
+
+        <div class="panel totals" id="kpis"></div>
+
+        <div class="two gap-top">
+          <article class="panel">
+            <h3 data-i18n="re.kTitle">Choosing K: silhouette score</h3>
+            <div class="bars" id="k-bars"></div>
+            <p class="note" id="k-note"></p>
+          </article>
+          <article class="panel">
+            <h3 data-i18n="re.bTitle">Model vs baseline</h3>
+            <div class="hbars" id="baseline-bars"></div>
+            <p class="note" data-i18n="re.bNote">Silhouette score: higher means customers sit closer to their own segment than to the other one.</p>
+          </article>
+        </div>
+
+        <article class="panel gap-top">
+          <h3 data-i18n="re.valueTitle">Business value</h3>
+          <div class="business">
+            <div>
+              <p class="small" data-i18n="re.shareLead">Share of customers vs share of revenue</p>
+              <div id="share-bars"></div>
+            </div>
+            <div class="callouts" id="callouts"></div>
+          </div>
+        </article>
+
+        <article class="panel gap-top">
+          <h3 data-i18n="re.tableTitle">Segments</h3>
+          <div class="table-wrap">
+            <table class="table" id="segments-table">
+              <thead><tr>
+                <th data-i18n="re.thSegment">Segment</th>
+                <th data-i18n="re.thCustomers">Customers</th>
+                <th data-i18n="re.thSpent">Avg spent</th>
+                <th data-i18n="re.thOrders">Avg orders</th>
+                <th data-i18n="re.thAov">Avg order value</th>
+                <th data-i18n="re.thAction">Action</th>
+              </tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="frame row">
+      <small data-i18n="foot.left">Built on the UCI Online Retail dataset · K-Means customer segmentation</small>
+      <small><a href="#/analyze" data-i18n="foot.right">Segment a customer →</a></small>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
